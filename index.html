@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Las Maticas ☕ Tablero</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --bg:#181008;--bg2:#221508;--bg3:#2C1E0C;--card:#2A1A0A;--card2:#362412;
+  --b0:rgba(255,255,255,.07);--b1:rgba(255,255,255,.13);--b2:rgba(255,255,255,.20);
+  --text:#EEE4D0;--text2:#A08060;--text3:#604030;
+  --green:#52B86A;--gbg:rgba(82,184,106,.14);--gb:rgba(82,184,106,.32);
+  --amber:#D49830;--abg:rgba(212,152,48,.14);--ab:rgba(212,152,48,.32);
+  --blue:#4A9ED8;--bbg:rgba(74,158,216,.14);--bb:rgba(74,158,216,.32);
+  --orange:#D47830;--obg:rgba(212,120,48,.14);--ob:rgba(212,120,48,.32);
+  --red:#D84848;--rbg:rgba(216,72,72,.14);--rb:rgba(216,72,72,.32);
+  --wa:#25D366;--wabg:rgba(37,211,102,.14);--wab:rgba(37,211,102,.40);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px}
+
+.hdr{background:var(--bg2);border-bottom:1px solid var(--b0);padding:8px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.logo{font-family:'Fraunces',serif;font-size:17px;font-weight:700;color:var(--amber);flex-shrink:0}
+.logo small{display:block;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:400;color:var(--text2);letter-spacing:.3px}
+.sem{display:flex;align-items:center;gap:5px;margin-left:auto}
+.sem-dot{width:9px;height:9px;border-radius:50%;background:var(--green);transition:background .3s;flex-shrink:0}
+.sem-txt{font-family:'DM Mono',monospace;font-size:11px;color:var(--green);font-weight:500;transition:color .3s}
+.clk{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);flex-shrink:0}
+.btn-np{background:var(--amber);color:#1a0e04;border:none;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.btn-np:active{opacity:.8}
+
+.kpis{display:flex;background:var(--b0);border-bottom:1px solid var(--b0)}
+.kpi{flex:1;background:var(--bg2);padding:6px 8px;text-align:center;border-right:1px solid var(--b0)}
+.kpi:last-child{border-right:none}
+.kv{font-family:'Fraunces',serif;font-size:20px;font-weight:700;line-height:1}
+.kl{font-size:9px;color:var(--text2);margin-top:1px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.4px}
+
+.board{display:flex;height:calc(100dvh - 88px);overflow-x:auto;overflow-y:hidden}
+.col{min-width:200px;width:200px;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid var(--b0)}
+.col-hdr{padding:8px 10px 7px;border-bottom:1px solid var(--b0);display:flex;align-items:center;gap:6px;background:var(--bg2)}
+.col-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.col-ttl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;font-family:'DM Mono',monospace;flex:1}
+.col-cnt{font-family:'DM Mono',monospace;font-size:10px;background:var(--bg3);color:var(--text2);border-radius:20px;padding:1px 7px;min-width:22px;text-align:center}
+.col-cnt.hot{background:var(--rbg);color:var(--red)}
+.col-warn{margin:6px 8px 0;padding:5px 8px;border-radius:6px;background:var(--rbg);border:1px solid var(--rb);font-size:10px;color:var(--red);font-family:'DM Mono',monospace;display:none}
+.col-body{flex:1;overflow-y:auto;padding:7px 7px 20px;display:flex;flex-direction:column;gap:6px}
+.col-body::-webkit-scrollbar{width:2px}
+.col-body::-webkit-scrollbar-thumb{background:var(--b1);border-radius:1px}
+
+.card{background:var(--card);border:1px solid var(--b0);border-radius:10px;padding:9px 10px;position:relative;overflow:hidden;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:10px 0 0 10px}
+.card.new::before{background:var(--green)}
+.card.mid::before{background:var(--amber)}
+.card.late::before{background:var(--red)}
+
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:4px;margin-bottom:5px}
+.card-name{font-family:'Fraunces',serif;font-size:13px;font-weight:600;color:var(--text);line-height:1.2}
+.card-ts{font-family:'DM Mono',monospace;font-size:9px;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.card-ts.late{color:var(--red);font-weight:500}
+.card-order{font-size:11px;color:var(--text2);margin-bottom:6px;line-height:1.4}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.badge{font-size:9px;font-family:'DM Mono',monospace;font-weight:500;padding:2px 6px;border-radius:20px;letter-spacing:.2px}
+.ba{background:var(--gbg);color:var(--green);border:1px solid var(--gb)}
+.bb{background:var(--abg);color:var(--amber);border:1px solid var(--ab)}
+.bpok{background:var(--gbg);color:var(--green);border:1px solid var(--gb)}
+.bpno{background:var(--rbg);color:var(--red);border:1px solid var(--rb)}
+.bruta{background:var(--bbg);color:var(--blue);border:1px solid var(--bb)}
+
+.ebar-wrap{display:flex;align-items:center;gap:5px;margin-bottom:7px}
+.ebar-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);width:22px;flex-shrink:0}
+.ebar-lbl.late{color:var(--red)}
+.ebar{flex:1;height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.ebar-fill{height:100%;border-radius:2px;transition:width .5s,background .3s}
+.ruta-note{font-size:10px;color:var(--blue);font-family:'DM Mono',monospace;margin-bottom:5px}
+
+.card-acts{display:flex;gap:4px}
+.btn-mv{flex:1;background:var(--amber);border:none;color:#1a0e04;border-radius:6px;padding:6px 0;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-mv:active{opacity:.8}
+.btn-wa-card{background:var(--wabg);border:1px solid var(--wab);color:var(--wa);border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer}
+.btn-wa-card:active{opacity:.8}
+.btn-del{background:transparent;border:1px solid var(--b0);color:var(--text3);border-radius:6px;padding:6px 8px;font-size:10px;cursor:pointer}
+.btn-del:active{border-color:var(--rb);color:var(--red)}
+
+/* ── WA PANEL (bottom sheet) ── */
+.wa-sheet{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--bg2);border-top:2px solid var(--wab);
+  border-radius:16px 16px 0 0;
+  padding:14px 14px 24px;z-index:200;
+  transform:translateY(110%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+  max-height:70dvh;display:flex;flex-direction:column;gap:10px;
+}
+.wa-sheet.open{transform:translateY(0)}
+.wa-sheet-hdr{display:flex;align-items:center;gap:9px}
+.wa-badge{background:var(--wa);color:#0a2010;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace}
+.wa-sheet-hdr span{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.wa-x{background:transparent;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1;padding:0 3px}
+.wa-msg-box{
+  background:var(--bg3);border:1px solid var(--b1);border-radius:10px;
+  padding:11px 12px;font-size:12px;color:var(--text);font-family:'DM Mono',monospace;
+  line-height:1.65;white-space:pre-wrap;word-break:break-word;
+  overflow-y:auto;flex:1;max-height:200px;
+}
+.wa-actions{display:flex;gap:8px}
+.btn-send{flex:2;background:var(--wa);border:none;color:#0a2010;border-radius:9px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-send:active{opacity:.85}
+.btn-copy2{flex:1;background:var(--bg3);border:1px solid var(--b1);color:var(--text);border-radius:9px;padding:11px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-copy2:active{background:var(--card2)}
+.wa-hint{font-size:10px;color:var(--text3);text-align:center;font-family:'DM Mono',monospace}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,6,2,.85);z-index:300;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--b1);border-radius:16px 16px 0 0;padding:18px 16px 28px;width:100%;max-width:460px;animation:slideup .22s ease}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h2{font-family:'Fraunces',serif;font-size:19px;color:var(--amber);margin-bottom:14px}
+.modal label{display:block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:4px;font-family:'DM Mono',monospace}
+.modal input,.modal select,.modal textarea{width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:8px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;padding:9px 11px;outline:none;margin-bottom:11px;-webkit-appearance:none}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--amber)}
+.modal select option{background:var(--bg2)}
+.modal textarea{resize:vertical;min-height:56px}
+.mrow{display:flex;gap:9px}
+.mrow>div{flex:1;min-width:0}
+.mbtns{display:flex;gap:8px;margin-top:2px}
+.btn-cancel{flex:1;padding:11px;border-radius:8px;background:var(--bg3);border:1px solid var(--b1);color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-ok{flex:2;padding:11px;border-radius:8px;background:var(--amber);border:none;color:#1a0e04;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-ok:active{opacity:.85}
+.empty{text-align:center;padding:20px 10px;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;line-height:1.9}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">Las Maticas ☕<small>Tablero · Domicilios</small></div>
+  <div class="sem"><div class="sem-dot" id="semDot"></div><div class="sem-txt" id="semTxt">VERDE</div></div>
+  <div class="clk" id="clk">--:--</div>
+  <button class="btn-np" onclick="openModal()">+ Pedido</button>
+  <button class="btn-np" style="background:var(--green)" onclick="exportReport()">📊 Reporte</button>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kv" id="kHoy" style="color:var(--amber)">0</div><div class="kl">Hoy</div></div>
+  <div class="kpi"><div class="kv" id="kAct" style="color:var(--blue)">0</div><div class="kl">Activos</div></div>
+  <div class="kpi"><div class="kv" id="kEnt" style="color:var(--green)">0</div><div class="kl">Entregados</div></div>
+  <div class="kpi"><div class="kv" id="kAvg" style="color:var(--text2)">--</div><div class="kl">Min prom.</div></div>
+</div>
+
+<div class="board">
+  <div class="col">
+    <div class="col-hdr"><div class="col-dot" style="background:var(--amber)"></div><div class="col-ttl" style="color:var(--amber)">Entrantes</div><div class="col-cnt" id="cn-e">0</div></div>
+    <div class="col-warn" id="cw-e">⚠ Cocina lenta — pausar</div>
+    <div class="col-body" id="cb-e"><div class="empty">Sin pedidos</div></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><div class="col-dot" style="background:var(--blue)"></div><div class="col-ttl" style="color:var(--blue)">Preparación</div><div class="col-cnt" id="cn-p">0</div></div>
+    <div class="col-warn" id="cw-p">⚠ Máx 3 en cocina</div>
+    <div class="col-body" id="cb-p"><div class="empty">Cocina libre</div></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><div class="col-dot" style="background:var(--orange)"></div><div class="col-ttl" style="color:var(--orange)">Listo ✓</div><div class="col-cnt" id="cn-l">0</div></div>
+    <div class="col-warn" id="cw-l">⚠ Dom. colapsado</div>
+    <div class="col-body" id="cb-l"><div class="empty">Nada listo</div></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><div class="col-dot" style="background:var(--red)"></div><div class="col-ttl" style="color:var(--red)">En ruta</div><div class="col-cnt" id="cn-r">0</div></div>
+    <div class="col-warn" id="cw-r">⚠ Ruta demorada</div>
+    <div class="col-body" id="cb-r"><div class="empty">Dom. disponible</div></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><div class="col-dot" style="background:var(--green)"></div><div class="col-ttl" style="color:var(--green)">Entregado</div><div class="col-cnt" id="cn-d">0</div></div>
+    <div class="col-body" id="cb-d"><div class="empty">Sin cierres</div></div>
+  </div>
+</div>
+
+<!-- WA BOTTOM SHEET -->
+<div class="wa-sheet" id="waSheet">
+  <div class="wa-sheet-hdr">
+    <div class="wa-badge">WhatsApp</div>
+    <span id="waTitle">Mensaje listo</span>
+    <button class="wa-x" onclick="closeWA()">✕</button>
+  </div>
+  <div class="wa-msg-box" id="waMsg"></div>
+  <div class="wa-actions">
+    <button class="btn-send" onclick="sendWA()">📲 Abrir WhatsApp</button>
+    <button class="btn-copy2" id="copyBtn" onclick="copyMsg()">Copiar</button>
+  </div>
+  <div class="wa-hint">Pegar en el grupo "Las Maticas Equipo" 🌿</div>
+</div>
+
+<!-- MODAL NUEVO PEDIDO -->
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <h2>Nuevo pedido</h2>
+    <div class="mrow">
+      <div><label>Nombre</label><input type="text" id="fN" placeholder="Ej: María J." autocomplete="off"></div>
+      <div><label>Zona</label>
+        <select id="fZ"><option value="A">Zona A · 20–30m</option><option value="B">Zona B · 30–40m</option></select>
+      </div>
+    </div>
+    <label>Pedido</label>
+    <textarea id="fP" placeholder="Ej: Latte + brownie"></textarea>
+    <div class="mrow">
+      <div><label>Pago</label>
+        <select id="fPago"><option value="ok">✔ Confirmado</option><option value="no">❌ Pendiente</option></select>
+      </div>
+      <div><label>Método</label>
+        <select id="fMet"><option value="Nequi">Nequi</option><option value="Daviplata">Daviplata</option><option value="Datáfono">Datáfono</option><option value="Efectivo">Efectivo</option></select>
+      </div>
+    </div>
+    <div class="mbtns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-ok" onclick="addOrder()">Agregar ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let S = (() => { try{ const s=localStorage.getItem('lm3'); return s?JSON.parse(s):{orders:[],delivered:0,times:[]}; }catch(e){return{orders:[],delivered:0,times:[]};} })();
+let waText = '';
+
+const save = () => { try{localStorage.setItem('lm3',JSON.stringify(S));}catch(e){} };
+
+// clock
+const tick = () => {
+  const n=new Date();
+  document.getElementById('clk').textContent=
+    n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+};
+setInterval(tick,1000); tick();
+
+const now2 = () => { const n=new Date(); return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0'); };
+const minsAgo = ts => { if(!ts)return 0; const [h,m]=ts.split(':').map(Number),n=new Date(),t=new Date(); t.setHours(h,m,0,0); return Math.max(0,Math.floor((n-t)/60000)); };
+
+// modal
+function openModal(){ document.getElementById('overlay').classList.add('open'); setTimeout(()=>document.getElementById('fN').focus(),220); }
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); document.getElementById('fN').value=''; document.getElementById('fP').value=''; }
+function overlayClick(e){ if(e.target===document.getElementById('overlay'))closeModal(); }
+
+function addOrder(){
+  const nombre=document.getElementById('fN').value.trim();
+  const pedido=document.getElementById('fP').value.trim();
+  if(!nombre||!pedido){alert('Completa nombre y pedido.');return;}
+  S.orders.push({id:Date.now(),nombre,zona:document.getElementById('fZ').value,pedido,pago:document.getElementById('fPago').value,metodo:document.getElementById('fMet').value,col:'e',tsIn:now2(),tsOut:null,tsDel:null});
+  save(); closeModal(); render();
+}
+
+// move
+function move(id,to){
+  const o=S.orders.find(x=>x.id===id); if(!o)return;
+  if(to==='r') o.tsOut=now2();
+  if(to==='d'){ o.tsDel=now2(); S.delivered++; S.times.push(minsAgo(o.tsIn)); if(S.times.length>60)S.times.shift(); }
+  o.col=to; save();
+  if(to==='r') showWA('🛵 *PEDIDO EN CAMINO*\n\n👤 '+o.nombre+' · Zona '+o.zona+'\n📦 '+o.pedido+'\n💳 '+(o.pago==='ok'?'✔ '+o.metodo:'❌ Cobrar en puerta')+'\n⏱ Salida: '+o.tsOut+' · Entrega en ~'+(o.zona==='A'?'20–30':'30–40')+' min\n\n_Confirma cuando entregues ✓_', 'Pedido en camino — avisa al domiciliario');
+  if(to==='d') showWA('✅ *ENTREGADO*\n\n👤 '+o.nombre+' · Zona '+o.zona+'\n⏱ Tiempo total: '+minsAgo(o.tsIn)+' min\n🏁 Entrega: '+o.tsDel+'\n\n_¡Listo para el siguiente! 🛵_', 'Pedido entregado — avisa al equipo');
+  render();
+}
+
+function del(id){ if(!confirm('¿Eliminar pedido?'))return; S.orders=S.orders.filter(x=>x.id!==id); save(); render(); }
+
+// WA
+function showWA(msg, title){
+  waText=msg;
+  document.getElementById('waMsg').textContent=msg;
+  document.getElementById('waTitle').textContent=title||'Mensaje listo';
+  document.getElementById('waSheet').classList.add('open');
+}
+function closeWA(){ document.getElementById('waSheet').classList.remove('open'); }
+function sendWA(){ window.open('https://wa.me/?text='+encodeURIComponent(waText),'_blank'); }
+function copyMsg(){
+  const cb=document.getElementById('copyBtn');
+  const done=()=>{cb.textContent='✔ Copiado!';setTimeout(()=>{cb.textContent='Copiar';},2200);};
+  if(navigator.clipboard){ navigator.clipboard.writeText(waText).then(done); }
+  else{ const t=document.createElement('textarea');t.value=waText;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);done(); }
+}
+
+// manual WA from "Listo" card
+function waCard(id){
+  const o=S.orders.find(x=>x.id===id); if(!o)return;
+  showWA('📦 *LISTO PARA RECOGER*\n\n👤 '+o.nombre+' · Zona '+o.zona+'\n🛍️ '+o.pedido+'\n💳 '+(o.pago==='ok'?'✔ '+o.metodo:'❌ Cobrar en puerta')+'\n\n_¡A recoger ya! 🏃_','Pedido listo — avisa al domiciliario');
+}
+
+// render
+const EMPTIES={e:'Sin pedidos\nEsperando...',p:'Cocina libre',l:'Nada empacado',r:'Dom. disponible',d:'Sin cierres'};
+const NEXT_COL={e:'p',p:'l',l:'r',r:'d'};
+const NEXT_LBL={e:'→ Cocina',p:'→ Listo',l:'→ En ruta',r:'→ Entregado'};
+
+function render(){
+  ['e','p','l','r','d'].forEach(col=>{
+    const orders=S.orders.filter(o=>o.col===col);
+    const cnt=document.getElementById('cn-'+col);
+    const body=document.getElementById('cb-'+col);
+    const warn=document.getElementById('cw-'+col);
+
+    cnt.textContent=orders.length;
+    cnt.classList.toggle('hot',col!=='d'&&orders.length>=4);
+    if(warn){
+      let show=false;
+      if(col==='e'&&orders.length>=4)show=true;
+      if(col==='p'&&orders.length>=4)show=true;
+      if(col==='l'&&orders.length>=3)show=true;
+      if(col==='r'&&orders.some(o=>minsAgo(o.tsOut||o.tsIn)>40))show=true;
+      warn.style.display=show?'block':'none';
+    }
+
+    if(!orders.length){body.innerHTML=`<div class="empty">${EMPTIES[col]}</div>`;return;}
+
+    body.innerHTML=orders.map(o=>{
+      const mins=minsAgo(o.tsIn);
+      const urg=mins<12?'new':mins<28?'mid':'late';
+      const pct=Math.min(100,(mins/40)*100);
+      const bc=mins<15?'var(--green)':mins<28?'var(--amber)':'var(--red)';
+      const tsLate=mins>30?'late':'';
+      const nextCol=NEXT_COL[o.col];
+      const nextBtn=nextCol?`<button class="btn-mv" onclick="move(${o.id},'${nextCol}')">${NEXT_LBL[o.col]}</button>`:'';
+      const waBtn=o.col==='l'?`<button class="btn-wa-card" onclick="waCard(${o.id})">📲</button>`:'';
+      const rutaNote=o.col==='r'&&o.tsOut?`<div class="ruta-note">🛵 Salió ${o.tsOut} · ${minsAgo(o.tsOut)}m en ruta</div>`:'';
+
+      return `<div class="card ${urg}">
+        <div class="card-top">
+          <div class="card-name">${o.nombre}</div>
+          <div class="card-ts ${tsLate}">${o.tsIn} · ${mins}m</div>
+        </div>
+        <div class="card-order">${o.pedido}</div>
+        <div class="badges">
+          <span class="badge b${o.zona==='A'?'a':'b'}">Z${o.zona}</span>
+          <span class="badge ${o.pago==='ok'?'bpok':'bpno'}">${o.pago==='ok'?'✔ '+o.metodo:'❌ pago'}</span>
+          ${o.col==='r'?'<span class="badge bruta">🛵 ruta</span>':''}
+        </div>
+        ${rutaNote}
+        <div class="ebar-wrap">
+          <div class="ebar-lbl ${tsLate}">${mins}m</div>
+          <div class="ebar"><div class="ebar-fill" style="width:${pct}%;background:${bc}"></div></div>
+          <div class="ebar-lbl" style="text-align:right;width:22px">40m</div>
+        </div>
+        <div class="card-acts">
+          ${nextBtn}${waBtn}
+          <button class="btn-del" onclick="del(${o.id})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  });
+
+  // KPIs
+  const active=S.orders.filter(o=>o.col!=='d');
+  document.getElementById('kHoy').textContent=S.orders.length;
+  document.getElementById('kAct').textContent=active.length;
+  document.getElementById('kEnt').textContent=S.delivered;
+  const avg=S.times.length?Math.round(S.times.reduce((a,b)=>a+b,0)/S.times.length):'--';
+  document.getElementById('kAvg').textContent=avg==='--'?'--':avg+'m';
+
+  // semáforo
+  const n=active.length;
+  const dot=document.getElementById('semDot'),txt=document.getElementById('semTxt');
+  if(n<=3){dot.style.background='var(--green)';txt.style.color='var(--green)';txt.textContent='VERDE';}
+  else if(n<=6){dot.style.background='var(--amber)';txt.style.color='var(--amber)';txt.textContent='AMARILLO';}
+  else{dot.style.background='var(--red)';txt.style.color='var(--red)';txt.textContent='ROJO';}
+}
+
+setInterval(render,30000);
+render();
+
+// ── REPORTE DIARIO ─────────────────────────────────────────
+function exportReport(){
+  const today = new Date();
+  const fecha = today.toLocaleDateString('es-CO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const hora  = today.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+
+  const orders   = S.orders;
+  const total    = orders.length;
+  const entregados = orders.filter(o=>o.col==='d');
+  const activos    = orders.filter(o=>o.col!=='d');
+  const cancelados = 0; // tracked by deletion — approximate
+
+  const avg = S.times.length
+    ? Math.round(S.times.reduce((a,b)=>a+b,0)/S.times.length) : null;
+
+  const zonaA = entregados.filter(o=>o.zona==='A').length;
+  const zonaB = entregados.filter(o=>o.zona==='B').length;
+
+  const pagos = entregados.reduce((acc,o)=>{
+    acc[o.metodo]=(acc[o.metodo]||0)+1; return acc;
+  },{});
+
+  const semState = activos.length<=3?'🟢 Verde (normal)':activos.length<=6?'🟡 Amarillo (precaución)':'🔴 Rojo (saturación)';
+
+  const detalleRows = orders.map(o=>{
+    const minsTot = o.tsDel ? (() => {
+      const [h1,m1]=o.tsIn.split(':').map(Number);
+      const [h2,m2]=o.tsDel.split(':').map(Number);
+      return Math.max(0,(h2*60+m2)-(h1*60+m1));
+    })() : null;
+    const estado = {e:'Entrante',p:'En preparación',l:'Listo',r:'En ruta',d:'Entregado'}[o.col]||o.col;
+    return `<tr>
+      <td>${o.tsIn}</td>
+      <td><strong>${o.nombre}</strong></td>
+      <td>Zona ${o.zona}</td>
+      <td style="max-width:180px">${o.pedido}</td>
+      <td>${o.pago==='ok'?'✔ '+o.metodo:'❌ Pendiente'}</td>
+      <td style="color:${o.col==='d'?'#2D7A3A':o.col==='r'?'#1a5fa8':'#7a5a1a'}">${estado}</td>
+      <td style="text-align:center">${minsTot!==null?minsTot+' min':'—'}</td>
+    </tr>`;
+  }).join('');
+
+  const pagosStr = Object.entries(pagos).map(([k,v])=>`${k}: ${v}`).join(' · ') || '—';
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reporte Las Maticas — ${fecha}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:#FAF6F0;color:#1a0e04;font-size:14px;padding:24px 20px 48px}
+  .header{background:#3D2010;color:#F5EFE6;border-radius:14px;padding:22px 24px 18px;margin-bottom:20px}
+  .header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .logo{font-family:'Fraunces',serif;font-size:24px;font-weight:700;color:#D49830}
+  .logo small{display:block;font-size:12px;font-weight:400;color:#A08060;font-family:'DM Sans',sans-serif;margin-top:2px}
+  .fecha{font-size:11px;color:#A08060;text-align:right;line-height:1.6}
+  .sem-pill{display:inline-block;background:rgba(255,255,255,.1);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;margin-top:6px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .kpi-card{background:#fff;border-radius:12px;padding:14px 12px;border:1px solid #E8DFD0;text-align:center}
+  .kpi-val{font-family:'Fraunces',serif;font-size:28px;font-weight:700;line-height:1}
+  .kpi-lbl{font-size:10px;color:#7a5a1a;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+  .kpi-sub{font-size:10px;color:#A08060;margin-top:3px}
+
+  .section{background:#fff;border-radius:12px;border:1px solid #E8DFD0;margin-bottom:14px;overflow:hidden}
+  .section-hdr{background:#F5EFE6;padding:10px 16px;border-bottom:1px solid #E8DFD0;font-size:12px;font-weight:600;color:#5A3018;text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+  .section-body{padding:14px 16px}
+
+  .row-stat{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #F0E8DC}
+  .row-stat:last-child{border-bottom:none}
+  .stat-lbl{font-size:13px;color:#5A3018}
+  .stat-val{font-size:13px;font-weight:600;color:#1a0e04}
+
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:#F5EFE6;padding:7px 10px;text-align:left;font-weight:600;color:#5A3018;font-size:11px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid #E8DFD0}
+  td{padding:7px 10px;border-bottom:1px solid #F0E8DC;vertical-align:top;color:#2a1a0a}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even){background:#FAF6F0}
+
+  .alert-box{background:#FDECEA;border:1px solid #F0A0A0;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#7B1F1F}
+  .ok-box{background:#E8F0E7;border:1px solid #8FBF8A;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#1B3F18}
+  .tip-box{background:#FBF0DA;border:1px solid #D4A04A;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#633806}
+
+  .footer{text-align:center;margin-top:28px;font-size:11px;color:#A08060;line-height:1.8}
+  .print-btn{display:block;margin:0 auto 20px;background:#D49830;color:#1a0e04;border:none;border-radius:8px;padding:10px 28px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+  @media print{.print-btn{display:none}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨 Imprimir / Guardar PDF</button>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">Las Maticas ☕<small>Reporte Operativo Diario</small></div>
+    <div class="fecha">
+      ${fecha}<br>
+      Generado: ${hora}<br>
+      <span class="sem-pill">Semáforo: ${semState}</span>
+    </div>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi-card">
+    <div class="kpi-val" style="color:#D49830">${total}</div>
+    <div class="kpi-lbl">Pedidos recibidos</div>
+    <div class="kpi-sub">Zona A: ${zonaA + activos.filter(o=>o.zona==='A').length} · B: ${zonaB + activos.filter(o=>o.zona==='B').length}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-val" style="color:#2D7A3A">${entregados.length}</div>
+    <div class="kpi-lbl">Entregados</div>
+    <div class="kpi-sub">${total>0?Math.round((entregados.length/total)*100):0}% tasa de cierre</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-val" style="color:#1a5fa8">${avg!==null?avg+'m':'--'}</div>
+    <div class="kpi-lbl">Tiempo prom.</div>
+    <div class="kpi-sub">Meta: ≤ 35 min</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-val" style="color:#D84848">${activos.length}</div>
+    <div class="kpi-lbl">Activos ahora</div>
+    <div class="kpi-sub">${activos.length>6?'🔴 Saturado':activos.length>3?'🟡 Precaución':'🟢 Normal'}</div>
+  </div>
+</div>
+
+${avg!==null && avg>35
+  ? `<div class="alert-box">⚠️ <strong>Tiempo promedio por encima de la meta (${avg} min vs meta 35 min).</strong> Revisar si el cuello de botella fue en cocina, empaque o domiciliario.</div>`
+  : avg!==null
+  ? `<div class="ok-box">✅ <strong>Tiempo promedio dentro de la meta (${avg} min).</strong> ¡Operación en buen ritmo hoy!</div>`
+  : ''
+}
+
+${activos.length>0
+  ? `<div class="tip-box">📦 <strong>${activos.length} pedido${activos.length>1?'s quedan':'queda'} activo${activos.length>1?'s':''}</strong> al momento de generar este reporte. Asegúrate de cerrarlos antes de finalizar el turno.</div>`
+  : ''
+}
+
+<div class="section">
+  <div class="section-hdr">📊 Resumen operativo</div>
+  <div class="section-body">
+    <div class="row-stat"><span class="stat-lbl">Pedidos Zona A</span><span class="stat-val">${zonaA} entregados</span></div>
+    <div class="row-stat"><span class="stat-lbl">Pedidos Zona B</span><span class="stat-val">${zonaB} entregados</span></div>
+    <div class="row-stat"><span class="stat-lbl">Métodos de pago</span><span class="stat-val">${pagosStr}</span></div>
+    <div class="row-stat"><span class="stat-lbl">Tiempo más rápido</span><span class="stat-val">${S.times.length?Math.min(...S.times)+' min':'—'}</span></div>
+    <div class="row-stat"><span class="stat-lbl">Tiempo más lento</span><span class="stat-val">${S.times.length?Math.max(...S.times)+' min':'—'}</span></div>
+    <div class="row-stat"><span class="stat-lbl">Pedidos sin cerrar</span><span class="stat-val">${activos.length}</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-hdr">📋 Detalle de pedidos del día</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Hora</th><th>Cliente</th><th>Zona</th><th>Pedido</th><th>Pago</th><th>Estado</th><th>Tiempo</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${detalleRows || '<tr><td colspan="7" style="text-align:center;color:#A08060;padding:20px">Sin pedidos registrados hoy</td></tr>'}
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  Las Maticas · Reporte generado desde el Tablero de Domicilios<br>
+  ${fecha} · ${hora}
+</div>
+
+</body>
+</html>`;
+
+  const blob = new Blob([html],{type:'text/html;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const d    = today.toISOString().slice(0,10);
+  a.href     = url;
+  a.download = `LasMaticas_Reporte_${d}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
